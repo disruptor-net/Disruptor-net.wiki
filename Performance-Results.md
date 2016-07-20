@@ -34,6 +34,16 @@
 |ThreeToThreeSequencedThroughputTest|125,636,768|
 |TwoToTwoWorkProcessorThroughputTest|6,910,242|
 
+### Latency testing:
+
+|PingPong latency test|nanoseconds|
+|---|---|
+|Mean latency|9.21|
+|98.44% observations less than|89.3430|
+|99.22% observations less than|272.9590|
+|99.99% observations less than|5786.6230|
+
+
 ### Test run machine config:
 
 Operating System: Microsoft Windows 7 Professional 
