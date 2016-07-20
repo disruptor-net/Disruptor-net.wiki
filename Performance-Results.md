@@ -43,6 +43,7 @@
 |99.22% observations less than|272.9590|
 |99.99% observations less than|5786.6230|
 
+![Latency distribution](https://s32.postimg.org/x2v4qec5x/Histogram_2.png)
 
 ### Test run machine config:
 
