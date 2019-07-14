@@ -87,3 +87,38 @@ public static class Program
         }
     }
 ```
+
+# Basic Tuning Options
+
+Using the above approach will work functionally in the widest set of deployment scenarios. However, if you able to make certain assumptions about the hardware and software environment that the Disruptor will run in then you can take advantage of a number of tuning options to improve performance. There are 2 main options for tuning, single vs. multiple producers and alternative wait strategies.
+
+## Single vs. Multiple Producers
+
+One of the best ways to improve performance in concurrent systems is to adhere to the [Single Writer Principle](http://mechanical-sympathy.blogspot.co.nz/2011/09/single-writer-principle.html), this applies to the Disruptor. If you are in the situation where there will only ever be a single thread producing events into the Disruptor, then you can take advantage of this to gain additional performance.
+
+```cs
+// Construct the Disruptor with a SingleProducerSequencer
+var disruptor = new Disruptor<LongEvent>(() => new LongEvent(), 1024, TaskScheduler.Default, ProducerType.Single, new BlockingWaitStrategy());
+```
+
+To give an indication of how much of a performance advantage can be achieved through this technique we can change the producer type in the [one-to-one](https://github.com/disruptor-net/Disruptor-net/blob/876ee5100b4706442f7a79f1352904904a3003ca/src/Disruptor.PerfTests/Sequenced/OneToOneSequencedThroughputTest.cs) performance test. Tests run on i7 Skylake Surface Pro.
+
+### Multiple Producer
+
+```
+Run: Ops:  30 632 473 - Duration: 3,265 (ms) - GC: 0 - 0 - 0 - Batch %: 47.52% - Average Batch Size: 2
+Run: Ops:  32 414 372 - Duration: 3,085 (ms) - GC: 0 - 0 - 0 - Batch %: 48.78% - Average Batch Size: 2
+Run: Ops:  27 674 477 - Duration: 3,613 (ms) - GC: 0 - 0 - 0 - Batch %: 43.76% - Average Batch Size: 2
+Run: Ops:  27 396 708 - Duration: 3,650 (ms) - GC: 0 - 0 - 0 - Batch %: 43.69% - Average Batch Size: 2
+Run: Ops:  26 942 513 - Duration: 3,712 (ms) - GC: 0 - 0 - 0 - Batch %: 43.25% - Average Batch Size: 2
+```
+
+### Single Producer
+
+```
+Run: Ops:  60 829 219 - Duration: 1,644 (ms) - GC: 0 - 0 - 0 - Batch %: 69.33% - Average Batch Size: 3
+Run: Ops:  59 276 767 - Duration: 1,687 (ms) - GC: 0 - 0 - 0 - Batch %: 67.81% - Average Batch Size: 3
+Run: Ops:  55 893 516 - Duration: 1,789 (ms) - GC: 0 - 0 - 0 - Batch %: 66.03% - Average Batch Size: 3
+Run: Ops:  60 821 017 - Duration: 1,644 (ms) - GC: 0 - 0 - 0 - Batch %: 68.85% - Average Batch Size: 3
+Run: Ops:  54 008 649 - Duration: 1,852 (ms) - GC: 0 - 0 - 0 - Batch %: 65.17% - Average Batch Size: 3
+```
