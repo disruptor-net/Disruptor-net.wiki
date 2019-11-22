@@ -24,8 +24,8 @@ public class SampleEventHandler : IEventHandler<SampleEvent>
     }
 }
 ```
-We will need a source for these events, for the sake of an example I am going to assume that the data is coming from some sort of I/O device, e.g. network or file.
 ### Publishing
+We will need a source for these events, for the sake of an example I am going to assume that the data is coming from some sort of I/O device, e.g. network or file.
 ```cs
 public class SampleEventProducer
 {
