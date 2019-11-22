@@ -6,49 +6,67 @@ PM> Install-Package Disruptor
 ```
 
 # Basic Event Produce and Consume
-To get started with the Disruptor we are going to consider very simple and contrived example, one that will pass a single long value from a producer to a consumer, where the consumer will simply print out the value. Firstly we will define the Event that will carry the data.
+To get started with the Disruptor we are going to consider very simple and contrived example, one that will pass a couple of values from a producer to a consumer, where the consumer will simply print out the values. Firstly we will define the event that will carry the data.
 ```cs
-public class LongEvent
+public class SampleEvent
 {
-    public long Value { get; set; }
+    public int Id { get; set; }
+    public double Value { get; set; }
 }
 ```
 Once we have the event defined we need to create a consumer that will handle these events. In our case all we want to do is print the value out the the console.
 ```cs
-public class LongEventHandler : IEventHandler<LongEvent>
+public class SampleEventHandler : IEventHandler<SampleEvent>
 {
-    public void OnEvent(LongEvent data, long sequence, bool endOfBatch)
+    public void OnEvent(SampleEvent data, long sequence, bool endOfBatch)
     {
-        Console.WriteLine($"Event: {data.Value}");
+        Console.WriteLine($"Event: {data.Id} => {data.Value}");
     }
 }
 ```
 We will need a source for these events, for the sake of an example I am going to assume that the data is coming from some sort of I/O device, e.g. network or file.
 ### Publishing
 ```cs
-public class LongEventProducer
+public class SampleEventProducer
 {
-    private readonly RingBuffer<LongEvent> _ringBuffer;
+    private readonly RingBuffer<SampleEvent> _ringBuffer;
 
-    public LongEventProducer(RingBuffer<LongEvent> ringBuffer)
+    public SampleEventProducer(RingBuffer<SampleEvent> ringBuffer)
     {
         _ringBuffer = ringBuffer;
     }
 
-    public void OnData(ReadOnlyMemory<byte> input)
+    public void ProduceUsingRawApi(ReadOnlyMemory<byte> input)
     {
         // Grab the next sequence
         var sequence = _ringBuffer.Next();
         try
         {
-            // Get the entry in the Disruptor for the sequence
+            // Get the event in the Disruptor for the sequence
             var data = _ringBuffer[sequence];
+
             // Fill with data
-            data.Value = MemoryMarshal.Read<long>(input.Span);
+            data.Id = MemoryMarshal.Read<int>(input.Span);
+            data.Value = MemoryMarshal.Read<double>(input.Span.Slice(4));
         }
         finally
         {
+            // Publish the event
             _ringBuffer.Publish(sequence);
+        }
+    }
+
+    public void ProduceUsingScope(ReadOnlyMemory<byte> input)
+    {
+        using (var scope = _ringBuffer.PublishEvent())
+        {
+            var data = scope.Event();
+
+            // Fill with data
+            data.Id = MemoryMarshal.Read<int>(input.Span);
+            data.Value = MemoryMarshal.Read<double>(input.Span.Slice(4));
+
+            // The event is published at the end of the scope
         }
     }
 }
@@ -57,7 +75,7 @@ What becomes immediately obvious is that event publication becomes more involved
 
 The final step is to wire the whole thing together. It is possible to wire all of the components manually, however it can be a little bit complicated so a DSL is provided to simplify construction. Some of the more complicated options are not available via the DSL, however it is suitable for most circumstances.
 ```cs
-public static class Program
+public class SampleProgram
 {
     public static void Main()
     {
@@ -65,10 +83,10 @@ public static class Program
         const int bufferSize = 1024;
 
         // Construct the Disruptor
-        var disruptor = new Dsl.Disruptor<LongEvent>(() => new LongEvent(), bufferSize);
+        var disruptor = new Dsl.Disruptor<SampleEvent>(() => new SampleEvent(), bufferSize);
 
         // Connect the handler
-        disruptor.HandleEventsWith(new LongEventHandler());
+        disruptor.HandleEventsWith(new SampleEventHandler());
 
         // Start the Disruptor, starts all threads running
         disruptor.Start();
@@ -76,16 +94,19 @@ public static class Program
         // Get the ring buffer from the Disruptor to be used for publishing.
         var ringBuffer = disruptor.RingBuffer;
 
-        var producer = new LongEventProducer(ringBuffer);
+        var producer = new SampleEventProducer(ringBuffer);
+        var memory = new Memory<byte>(new byte[12]);
 
-        var memory = new Memory<byte>(new byte[8]);
-        for (var l = 0L; ; l++)
+        for (var i = 0; ; i++)
         {
-            MemoryMarshal.Write(memory.Span, ref l);
-            producer.OnData(memory);
+            MemoryMarshal.Write(memory.Span, ref i);
+
+            producer.ProduceUsingRawApi(memory);
+
             Thread.Sleep(1000);
         }
     }
+}
 ```
 
 # Basic Tuning Options
@@ -98,7 +119,7 @@ One of the best ways to improve performance in concurrent systems is to adhere t
 
 ```cs
 // Construct the Disruptor with a SingleProducerSequencer
-var disruptor = new Disruptor<LongEvent>(() => new LongEvent(), 1024, TaskScheduler.Default, ProducerType.Single, new BlockingWaitStrategy());
+var disruptor = new Disruptor<SampleEvent>(() => new SampleEvent(), 1024, TaskScheduler.Default, ProducerType.Single, new BlockingWaitStrategy());
 ```
 
 To give an indication of how much of a performance advantage can be achieved through this technique we can change the producer type in the [one-to-one](https://github.com/disruptor-net/Disruptor-net/blob/876ee5100b4706442f7a79f1352904904a3003ca/src/Disruptor.PerfTests/Sequenced/OneToOneSequencedThroughputTest.cs) performance test. Tests run on i7 Skylake Surface Pro.
