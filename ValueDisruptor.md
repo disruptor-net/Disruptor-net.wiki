@@ -1,6 +1,6 @@
 One of the reasons the Disruptor is fast is that the events benefit from good data prefetching. This prefetching is possible because the events are processed sequentially and because they are layout mostly sequentially and packed in memory.
 
-The ValueDisruptor is built on a value type based ring buffer, the `ValueRingBuffer<T>`. The goal of the ValueDisruptor is to provide a perfectly packed ring buffer while removing a level of indirection. Those two characteristics allow the ValueDisruptor to have a better throughput and a better latency than the default Disruptor.
+The ValueDisruptor is built on a value type based ring buffer. The goal of the ValueDisruptor is to provide a perfectly packed ring buffer while removing a level of indirection. Those two characteristics allow the ValueDisruptor to have a better throughput and a better latency than the default Disruptor.
 
 Yet, choosing a struct for events has one downside: using reference types for nested members becomes inefficient. Because sub-objects will be allocated outside the event array, they will not be stored contiguously to the struct data. Therefore, you should not use ValueDisruptor if you need sub-object in your events. Of course, you can still use other value types for nested members.
 
