@@ -82,9 +82,9 @@ public static long Next(this RingBuffer ringBuffer, TimeSpan timeout)
 You can also use the equivalent `TryPublishEvent` method instead of `TryNext`.
 
 ## Batches
-Claiming and publishing sequence numbers requires coordination between producers and consumers. If you need to publish multiple events, consider using batches. Batches allow to publish a block on contiguous events and improve performance by reducing method calls and coordination.
+Claiming and publishing sequence numbers requires coordination between producers and consumers. If you need to publish multiple events, consider using batches. Batches allow you to publish a block of contiguous events and improve performance by reducing method calls and coordination.
 
-Batch publication is available using `Next(int)` or `PublishEvents(int)`:
+Batch publication is available using `Next(int)`, `PublishEvents(int)` or `TryNext(int, out long)`:
 
 ```cs
 public void PublishEventBatchUsingScope(ReadOnlySpan<int> ids, double value)
