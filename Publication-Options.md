@@ -38,7 +38,7 @@ using (var scope = _ringBuffer.PublishEvent())
 ```
 
 ## Backpressure
-The ring buffer is a bounded queue. When you publish an event to the Disruptor, you need to decide how your program should behave when the ring buffer is full. The default behaviour is to block the producer. The call to `Next` is blocking and thus applies backpressure, i.e.: the producer is slowed down to let the consumers process messages, and no event is lost.
+The ring buffer is a bounded queue. When you publish an event to the Disruptor, you need to decide how your program should behave when the ring buffer is full. The default behaviour is to block the producer. The call to `Next` is blocking and thus applies backpressure, i.e.: the producer(s) are slowed down whilst the consumer(s) continue to process messages, and no events are lost.
 
 > When the ring buffer is full, the call to `Next` will block the producer by spin-waiting using an [AggressiveSpinWait](https://github.com/disruptor-net/Disruptor-net/blob/a905e92ad6c098fd352ce592ddcc98fdd44a81b5/src/Disruptor/Util/AggressiveSpinWait.cs). This publication strategy is quite suitable for latency sensitive applications, but it can generate high CPU usage. Consider using your own publication strategy if this CPU usage is an issue in your application.
 
