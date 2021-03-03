@@ -7,8 +7,12 @@ A few wait strategies use `System.Threading.SpinWait`. This synchronization type
 ### BlockingWaitStrategy
 Uses `Monitor.Wait` and `Monitor.Pulse` to notify of new events and then busy spins to wait for dependent sequences.
 
+_This is the default wait strategy._
+
 ### BlockingSpinWaitWaitStrategy
 Uses `Monitor.Wait` and `Monitor.Pulse` to notify of new events and then uses `System.Threading.SpinWait` to wait for dependent sequences.
+
+_This strategy should not generate high CPU usage._
 
 ### BusySpinWaitStrategy
 Busy spins to wait for new events and dependent sequences.
@@ -21,3 +25,5 @@ Uses `Thread.Yield` to wait for new events and dependent sequences.
 
 ### SpinWaitWaitStrategy
 Uses `System.Threading.SpinWait` to wait for new events and dependent sequences.
+
+_This strategy should not generate high CPU usage._
