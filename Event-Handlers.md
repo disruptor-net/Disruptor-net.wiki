@@ -10,7 +10,7 @@ while (IsRunning)
     // (1) Waits for the next event to be:
     // - published and
     // - available (if other event handlers are configured to run before this one).
-    var availableSequence = WaitForAvailableSequence();
+    var availableSequence = WaitForAvailableSequence(nextSequence);
 
     // (2) Gets the events and invoke the event handler.
     while (nextSequence <= availableSequence)
