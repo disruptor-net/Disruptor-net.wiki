@@ -32,7 +32,7 @@ The step **(1)** is the only part that requires synchronization. It can be lock-
 
 It is often the case that multiple events are available, because multiple events are published together or simply because individual events are published faster than the handler can process them. The list of available events is called a **batch**. The goal of the inner loop **(2)** is to process the batch as fast as possible, without any synchronization. The handler is notified of the end of the batch.
 
-The step (3) is a simple write of the current sequence and does not uses any synchronization.
+The step **(3)** is a simple write of the current sequence and does not uses any synchronization.
 
 ## Event handler interfaces
 
