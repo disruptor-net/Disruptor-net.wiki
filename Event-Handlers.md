@@ -102,7 +102,7 @@ Most wait strategies will only signal when events are available. But some of the
 
 Of course, implementing this method in your event handler is only effective if you use a timeout-based wait strategy like `TimeoutBlockingWaitStrategy` for sync handlers or `AsyncWaitStrategy` with the dedicated constructor for async handler.
 
-## Making event available to next event handlers
+## Making events available to next event handlers
 
 If you look at the [event processing pseudo code](#event-processing), you will notice that events are set as available to the next handlers only at the end of the batch. This is important because it means that the current handler "owns" the events until the end of the batch.
 
