@@ -36,7 +36,7 @@ The step (3) is a simple write of the current sequence and does not uses any syn
 
 ## Event handler interfaces
 
-1. `IEventHandler<T>`
+### `IEventHandler<T>`
 
 ```cs
 void OnEvent(T data, long sequence, bool endOfBatch);
@@ -45,7 +45,7 @@ It is the simplest interface, with a method that it invoked for every event. The
 
 Note that there is an equivalent interface for value type disruptors: `IValueEventHandler<T>`.
 
-2. `IBatchEventHandler<T>`
+### `IBatchEventHandler<T>`
 ```cs
 void OnBatch(EventBatch<T> batch, long sequence);
 ```
@@ -53,7 +53,7 @@ Here the method will be invoked once per batch. `EventBatch<T>` is very similar 
 This handler has better performance than the default `IEventHandler<T>` for processing batches of multiple events.
 It is also much more convenient for explicit batch management.
 
-3. `IAsyncBatchEventHandler<T>`
+### `IAsyncBatchEventHandler<T>`
 ```cs
 ValueTask OnBatch(EventBatch<T> batch, long sequence);
 ```
@@ -83,7 +83,7 @@ disruptor.HandleEventsWith(new AggregateEventHandler<Event>(new Handler1(), new 
 
 The event handler interfaces contain additional methods which have default (empty) implementations.
 
-- `OnStart` and `OnShutdown`
+### `OnStart` and `OnShutdown`
 
 These methods are invoked once per event handler, before processing any event for `OnStart` and after event processing for `OnShutdown`. Those methods are invoked in the event processing thread, which can be helpful to setup the thread:
 ```cs
@@ -94,7 +94,7 @@ public void OnStart()
 }
 ```
 
-- `OnTimeout`
+### `OnTimeout`
 
 This method is invoked when the wait strategy generates a timeout.
 
