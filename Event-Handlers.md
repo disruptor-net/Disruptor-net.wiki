@@ -71,7 +71,7 @@ disruptor.HandleEventsWith(new Handler1())
          .Then(new Handler2())
          .Then(new Handler3());
 ```
-Here the disruptor will create 3 threads and 3 event processing loops. Having independent handlers can be required, for example if `Handler2` is relatively slow and you need `Handler1` to process events as fast as possible. But using independent handlers comes at a cost: it uses more CPU resources and the end-to-end latency is relatively greater because there is more coordination.
+Here the disruptor will create 3 threads and 3 event processing loops. Having independent handlers can be required, for example if `Handler2` is relatively slow and you need `Handler1` to process events as fast as possible. But using independent handlers comes at a cost: it uses more CPU resources and the end-to-end latency is slightly higher because there is more coordination.
 
 If both Handler1 and Handler2 are very fast and you want them to run in the same event processing loop, you can simply merge them into one handler, or use the `AggregateEventHandler`:
 ```cs
@@ -129,7 +129,7 @@ public class Handler : IEventHandler<Event>, IEventProcessorSequenceAware
 
     private void ProcessEvent(Event data)
     {
-        //
+        // ...
     }
 }
 ```
