@@ -49,7 +49,7 @@ Note that there is an equivalent interface for value type disruptors: `IValueEve
 ```cs
 void OnBatch(EventBatch<T> batch, long sequence);
 ```
-Here the method will be invoked once per batch. `EventBatch<T>` is very similar to `Span<T>` expect that it is not a ref struct.
+Here the method will be invoked once per batch. `EventBatch<T>` is very similar to `Span<T>` except that it is not a ref struct.
 This handler has better performance than the default `IEventHandler<T>` for processing batches of multiple events.
 It is also much more convenient for explicit batch management.
 
