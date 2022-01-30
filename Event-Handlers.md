@@ -12,7 +12,7 @@ while (IsRunning)
     // - available (if other event handlers are configured to run before this one).
     var availableSequence = WaitForAvailableSequence(nextSequence);
 
-    // (2) Gets the events and invoke the event handler.
+    // (2) Gets the events and invokes the event handler.
     while (nextSequence <= availableSequence)
     {
         var evt = RingBuffer[nextSequence];
@@ -21,8 +21,7 @@ while (IsRunning)
         nextSequence++;
     }
 
-    // (3) Marks the sequence as available, typically to allow following event handlers
-    // to process the event.
+    // (3) Marks the sequence as available, typically to allow following event handlers to process the event.
     SetSequenceAsAvailable(availableSequence);
 }
 
