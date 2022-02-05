@@ -62,6 +62,46 @@ This event handler is quite unique because:
 
 It is intended to be used in applications that can accept a reasonable amount of heap allocations and that use async APIs to process events.
 
+## Additional event handler methods
+
+The event handler interfaces contain additional methods which have default (empty) implementations.
+
+### `OnStart` and `OnShutdown`
+
+```cs
+void OnStart();
+void OnShutdown();
+```
+
+These methods are invoked once per event handler, before processing any event for `OnStart` and after event processing for `OnShutdown`. Those methods are invoked in the event processing thread, which can be helpful to setup the thread:
+```cs
+public void OnStart()
+{
+    Thread.CurrentThread.Name = "MyHandler main loop";
+    Thread.CurrentThread.Priority = ThreadPriority.AboveNormal;
+}
+```
+
+### `OnTimeout`
+
+```cs
+void OnTimeout(long sequence);
+```
+
+This method is invoked when the wait strategy generates a timeout.
+
+Most wait strategies will only signal when events are available. But some of them can generate periodic timeouts. This is useful if you need to execute code periodically even in the absence of events, or if you need to execute code after an event was received (e.g.: to implement throttling).
+
+Of course, implementing this method in your event handler is only effective if you use a timeout-based wait strategy like `TimeoutBlockingWaitStrategy` for sync handlers or `AsyncWaitStrategy` with the dedicated constructor for async handlers.
+
+### `OnBatchStart`
+
+```cs
+void OnBatchStart(long batchSize);
+```
+
+This method in invoked on each batch before the first call to `OnEvent`. It is only available in `IEventHandler<T>` and `IValueEventHandler<T>`. This method was kept for compatibility, but if your handler needs to know the batch size, you should probably use `IBatchEventHandler<T>`.
+
 ## Event handlers aggregation
 
 The disruptor will create dedicated threads and event processing loops for each registered event handler.
@@ -78,30 +118,7 @@ disruptor.HandleEventsWith(new AggregateEventHandler<Event>(new Handler1(), new 
          .Then(new Handler3());
 ```
 
-## Additional event handler methods
-
-The event handler interfaces contain additional methods which have default (empty) implementations.
-
-### `OnStart` and `OnShutdown`
-
-These methods are invoked once per event handler, before processing any event for `OnStart` and after event processing for `OnShutdown`. Those methods are invoked in the event processing thread, which can be helpful to setup the thread:
-```cs
-public void OnStart()
-{
-    Thread.CurrentThread.Name = "MyHandler main loop";
-    Thread.CurrentThread.Priority = ThreadPriority.AboveNormal;
-}
-```
-
-### `OnTimeout`
-
-This method is invoked when the wait strategy generates a timeout.
-
-Most wait strategies will only signal when events are available. But some of them can generate periodic timeouts. This is useful if you need to execute code periodically even in the absence of events, or if you need to execute code after an event was received (e.g.: to implement throttling).
-
-Of course, implementing this method in your event handler is only effective if you use a timeout-based wait strategy like `TimeoutBlockingWaitStrategy` for sync handlers or `AsyncWaitStrategy` with the dedicated constructor for async handler.
-
-## Making events available to next event handlers
+## Making events available to next event handlers (early releasing)
 
 If you look at the [event processing pseudo code](#event-processing), you will notice that events are set as available to the next handlers only at the end of the batch. This is important because it means that the current handler "owns" the events until the end of the batch.
 
@@ -122,7 +139,7 @@ public class Handler : IEventHandler<Event>, IEventProcessorSequenceAware
     {
         ProcessEvent(data);
 
-        // Can be invoked for each event or using a custom logic
+        // Can be invoked for each event or using a custom logic.
         _sequenceCallback.SetValue(sequence);
     }
 
