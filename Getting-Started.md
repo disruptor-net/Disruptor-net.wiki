@@ -152,7 +152,7 @@ Publishing events involves multi-threading coordination between producers and co
 var producerType = ProducerType.Single;
 var taskScheduler = TaskScheduler.Default;
 var waitStrategy = new BlockingWaitStrategy();
-var disruptor = new Disruptor<SampleEvent>(() => new SampleEvent(), 1024, taskScheduler, producerType, waitStrategy);
+var disruptor = new Disruptor<SampleEvent>(() => new SampleEvent(), 512, taskScheduler, producerType, waitStrategy);
 ```
 
 ## Wait strategies 
