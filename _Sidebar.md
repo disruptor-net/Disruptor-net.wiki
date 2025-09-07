@@ -5,5 +5,6 @@
 3. [Wait Strategies](https://github.com/disruptor-net/Disruptor-net/wiki/Wait-Strategies)
 4. [Publication Options](https://github.com/disruptor-net/Disruptor-net/wiki/Publication-Options)
 5. [ValueDisruptor](https://github.com/disruptor-net/Disruptor-net/wiki/ValueDisruptor)
+5. [IpcDisruptor](https://github.com/disruptor-net/Disruptor-net/wiki/IpcDisruptor)
 6. [Disruptor Patterns](https://github.com/disruptor-net/Disruptor-net/wiki/Disruptor-Patterns)
 7. [Performance Results](https://github.com/disruptor-net/Disruptor-net/wiki/Performance-Results)
